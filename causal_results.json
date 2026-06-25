@@ -1,0 +1,34 @@
+{
+  "n_organoids": 400,
+  "mediation_table": [
+    {
+      "perturbation": "G (genetic)",
+      "total_effect": -1.655,
+      "direct_effect": -0.19,
+      "indirect_effect_via_mTORC1": -1.465,
+      "pct_mediated_via_mTORC1": 88.5
+    },
+    {
+      "perturbation": "I (immune)",
+      "total_effect": 1.121,
+      "direct_effect": 0.22,
+      "indirect_effect_via_mTORC1": 0.901,
+      "pct_mediated_via_mTORC1": 80.4
+    },
+    {
+      "perturbation": "M (metabolic)",
+      "total_effect": -1.334,
+      "direct_effect": -0.096,
+      "indirect_effect_via_mTORC1": -1.238,
+      "pct_mediated_via_mTORC1": 92.8
+    },
+    {
+      "perturbation": "S (generic stress)",
+      "total_effect": 0.989,
+      "direct_effect": 0.996,
+      "indirect_effect_via_mTORC1": -0.007,
+      "pct_mediated_via_mTORC1": -0.7
+    }
+  ],
+  "mTORC1_to_DAM_coefficient": 0.912
+}

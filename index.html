@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploratory Analyses Inspired by Arc's Alzheimer's Disease Initiative</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      line-height: 1.65;
+      color: #1a1a1a;
+      background: #ffffff;
+      padding: 0 1rem;
+    }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3rem 0 5rem;
+    }
+
+    h1 { font-size: 1.6rem; line-height: 1.25; font-weight: bold; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.1rem; font-weight: bold; margin: 2.4rem 0 0.5rem; }
+    h3 { font-size: 1rem; font-weight: bold; margin: 1.6rem 0 0.3rem; font-style: italic; }
+    p  { margin-bottom: 1rem; }
+    a  { color: #1a1a1a; }
+
+    .byline {
+      color: #555;
+      font-size: 0.9rem;
+      margin-bottom: 2.4rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 2.4rem 0;
+    }
+
+    .experiment {
+      border-left: 3px solid #1a1a1a;
+      padding-left: 1.2rem;
+      margin: 1.5rem 0;
+    }
+
+    .exp-label {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #777;
+      margin-bottom: 0.3rem;
+    }
+
+    .exp-title {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.88rem;
+      font-family: system-ui, sans-serif;
+      margin: 1rem 0 1.2rem;
+    }
+    th {
+      text-align: left;
+      border-bottom: 2px solid #1a1a1a;
+      padding: 0.3rem 0.5rem 0.3rem 0;
+      font-weight: bold;
+    }
+    td {
+      border-bottom: 1px solid #eee;
+      padding: 0.35rem 0.5rem 0.35rem 0;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .ai-output {
+      background: #f8f8f8;
+      border: 1px solid #e0e0e0;
+      padding: 1rem 1.2rem;
+      font-size: 0.84rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.55;
+      margin: 0.8rem 0 1rem;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .label-inline {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #888;
+      margin-bottom: 0.2rem;
+      display: block;
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 2rem;
+      margin: 0.8rem 0;
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+    .metric { display: flex; flex-direction: column; }
+    .metric-val { font-size: 1.5rem; font-weight: bold; line-height: 1; }
+    .metric-desc { color: #666; font-size: 0.8rem; margin-top: 0.15rem; }
+
+    .note {
+      font-size: 0.82rem;
+      color: #666;
+      font-family: system-ui, sans-serif;
+      margin-top: 0.6rem;
+    }
+
+    .section-nav {
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: #888;
+      margin-bottom: 2.4rem;
+    }
+    .section-nav a { color: #555; margin-right: 1rem; }
+
+    .code-wrap {
+      overflow-x: auto;
+      margin: 0.8rem 0 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 2px;
+    }
+    pre.code-block {
+      background: #f8f8f8;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      padding: 0.9rem 1.1rem;
+      margin: 0;
+      white-space: pre;
+    }
+    .code-lang {
+      font-family: system-ui, sans-serif;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 0.15rem;
+      display: block;
+    }
+    .fig-wrap { margin: 1.2rem 0 0.6rem; }
+    .fig-wrap img { display: block; width: 100%; max-width: 600px; }
+    figcaption {
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      color: #777;
+      margin-top: 0.4rem;
+      line-height: 1.45;
+    }
+    .deg-table-wrap { overflow-x: auto; margin: 1rem 0; }
+    .deg-table {
+      border-collapse: collapse;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      min-width: 520px;
+    }
+    .deg-table th {
+      background: #f0f0f0;
+      border-bottom: 2px solid #ccc;
+      padding: 0.3rem 0.7rem;
+      text-align: right;
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+    }
+    .deg-table th:first-child { text-align: left; }
+    .deg-table td {
+      border-bottom: 1px solid #eee;
+      padding: 0.28rem 0.7rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .deg-table td:first-child { text-align: left; font-weight: bold; }
+    .deg-table tr:last-child td { border-bottom: none; }
+    .up   { color: rgb(175,38,38); }
+    .down { color: rgb(34,90,158); }
+
+    footer {
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: #888;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Exploratory Analyses Inspired by Arc's Alzheimer's Disease Initiative</h1>
+  <div class="byline">
+    Cathy Liu &nbsp;·&nbsp; Bioinformatics &nbsp;·&nbsp; cathyliu014@gmail.com<br>
+    Prepared for the Alzheimer's Disease Initiative, Arc Institute
+  </div>
+
+  <div class="section-nav">
+    <a href="#motivation">Motivation</a>
+    <a href="#exp1">Exp. 1</a>
+    <a href="#exp2">Exp. 2</a>
+    <a href="#minianalysis">Mini Analysis</a>
+    <a href="#relevance">Relevance</a>
+  </div>
+
+  <p>
+    The initiative's own framing names three integrated pillars: scalable human tissue models,
+    diverse perturbations at scale, and causal inference to find common nodes. Of the three, the
+    causal-inference pillar is the one where a single, well-posed analysis can do the most
+    convincing work — it's the difference between "these risk factors all produce a similar bad
+    outcome" and "these risk factors causally converge on this one drug-able node." That
+    distinction is exactly what I focused this demo on.
+  </p>
+  <p>
+    Below: two AI-assisted reasoning experiments on where genetic, immune, and metabolic AD risk
+    factors might causally converge, followed by a small but real mediation-analysis pipeline
+    that tests the convergence hypothesis on synthetic organoid screening data — including the
+    specificity control needed to rule out a generic stress-bottleneck false positive.
+  </p>
+
+  <hr id="motivation">
+
+  <h2>Convergence vs. Coincidence</h2>
+  <p>
+    The platform's central scientific bet, as described, is that diverse risk factors funnel into
+    a small number of shared nodes worth drugging. But two perturbations can produce identical
+    downstream cell states while sharing zero causal machinery — phenotypic convergence is
+    observationally indistinguishable from true causal convergence unless you intervene on the
+    candidate node itself, or include controls that should <em>not</em> converge if the node is
+    AD-specific rather than a generic stress checkpoint.
+  </p>
+  <p>
+    AI changes the economics of designing that control and reasoning through the confound before
+    committing organoid time to it. Below are two experiments showing how, plus a small causal
+    mediation analysis demonstrating the actual statistical test.
+  </p>
+
+  <hr id="exp1">
+
+  <h2>Experiment 1 — AI-Assisted Research Gap Identification</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">Prompting Claude Opus with all three platform pillars to identify unexplored, tractable gaps</div>
+
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      I condensed the initiative's three-pillar platform description (scalable organoid models,
+      diverse genetic/immune/metabolic perturbations, causal inference for common-node
+      identification) into a structured prompt (~1,190 tokens) and asked the model to identify the
+      top 5 gaps, each required to combine at least two of the three pillars.
+    </p>
+
+    <div class="metric-row">
+      <div class="metric">
+        <span class="metric-val">30.5s</span>
+        <span class="metric-desc">wall time</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">5</span>
+        <span class="metric-desc">gaps identified</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">2,000</span>
+        <span class="metric-desc">output tokens</span>
+      </div>
+    </div>
+
+    <p style="font-size:0.92rem;">
+      The model opened by drawing exactly the distinction this demo is built around — phenotypic
+      convergence versus causal convergence — and proposed an epistasis design as the only
+      definitive test, which is the same logic the Mini Analysis below implements numerically.
+    </p>
+
+    <span class="label-inline">Selected output — Gap 1 (verbatim)</span>
+    <div class="ai-output"><strong>Gap 1: Convergence is asserted at the phenotype level but never causally tested at the node level</strong>
+
+Gap statement: It is unknown whether genetic (APOE4/TREM2), immune (TNF-α–NF-κB), and metabolic (AMPK–mTOR) perturbations causally route through a shared node like mTORC1, versus producing convergent disease cell-states through parallel pathways that never touch that node.
+
+Rationale: Two perturbations can produce identical end-state transcriptomes while sharing zero intermediate nodes — phenotypic convergence is observationally indistinguishable from causal convergence without an intervention on the candidate node itself. The only definitive test is an epistasis design: if mTORC1 is the true common node, clamping mTORC1 should abolish the phenotypic effect of all three perturbation classes; if pathways are parallel, clamping mTORC1 rescues only one arm.
+
+Experiment (Pillars 1+2+3): In spheroids, run a 2-axis perturbation matrix: {APOE4 knock-in, TREM2 R47H, TNF-α exposure, AMPK activator} × {mTORC1 clamped low, clamped high, unperturbed}. Read out convergent microglial cell-states via scRNA-seq + functional phagocytosis assay. Use causal inference to test whether the mTORC1 clamp acts as a mediator (effect of each risk factor vanishes when mTORC1 is fixed) versus an independent modifier (effect persists).
+
+Confidence unexplored: <strong>High</strong> — mTORC1 is widely discussed as correlated with AD phenotypes, but a systematic mediation-vs-modification epistasis test across all three risk-factor categories in a human multi-cell organoid has not been published.</div>
+
+    <span class="label-inline">Selected output — Gap 2 (verbatim)</span>
+    <div class="ai-output"><strong>Gap 2: Convergence may be combination-specific (epistatic), not additive</strong>
+
+Gap statement: It is unknown whether risk factors converge only in specific combinations (e.g., APOE4 + metabolic stress, but not either alone), meaning the "common node" only emerges under multi-hit conditions that single-perturbation studies systematically miss.
+
+Rationale: AD is polygenic and multifactorial; if convergence onto mTORC1 is non-linear — appearing only when a genetic and a metabolic hit co-occur — single-perturbation screens will conclude "no convergence" while the real target sits at the interaction.
+
+Experiment (Pillars 2+3): Run a combinatorial perturbation screen (pairwise and triple combinations across genetic/immune/metabolic axes) with a node-activity readout (phospho-S6/4E-BP1 for mTORC1) at single-cell resolution. Fit an interaction model quantifying super-additive variance explained by combinations versus the sum of singles.
+
+Confidence unexplored: <strong>High</strong> — combinatorial perturbation at this scale with single-cell node-activity readouts is essentially unique to this platform.</div>
+
+    <p class="note">
+      Both gaps share a structural insight: a convergence claim is only as strong as the controls
+      that could have falsified it — additive-vs-epistatic decomposition, and node-level
+      intervention rather than phenotype-level correlation.
+    </p>
+  </div>
+
+  <hr id="exp2">
+
+  <h2>Experiment 2 — Iterative Hypothesis Refinement</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">Multi-turn adversarial dialogue nominating and stress-testing a single convergence node across genetic, immune, and metabolic risk factors</div>
+
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      I ran a 3-turn dialogue: propose a candidate convergence node across all three perturbation
+      categories → confront it with the generic-stress-bottleneck confound → push for a falsifiable
+      rescue-experiment prediction that would distinguish a genuine hub from the confound.
+    </p>
+
+    <div class="metric-row">
+      <div class="metric">
+        <span class="metric-val">34.2s</span>
+        <span class="metric-desc">total for 3 turns</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">3</span>
+        <span class="metric-desc">turns</span>
+      </div>
+    </div>
+
+    <span class="label-inline">Turn 1 — Candidate node, by perturbation category</span>
+    <div class="ai-output"><strong>Hypothesis: convergence on mTORC1 as a microglial state integrator.</strong>
+
+Genetic (TREM2 R47H, APOE4) → reduced mTORC1 tone: TREM2 signals through TYROBP/DAP12 → SYK → PI3K-AKT, a direct upstream activator of mTORC1; R47H weakens this. APOE4 compounds this by impairing the lipid/metabolic substrate supply mTORC1 reads out. Net effect: blunted mTORC1 → impaired phagocytic licensing.
+
+Metabolic (glucose deprivation/AMPK) → reduced mTORC1 tone: AMPK, activated by falling ATP:AMP ratio, inhibits mTORC1 directly (phosphorylating Raptor) and via TSC2. Net effect: blunted mTORC1.
+
+Immune (TNF-α/NF-κB) → the predicted point of tension: NF-κB signaling can raise mTORC1 tone via inflammatory/growth signaling, creating a directionally distinct but still mTORC1-routed input.</div>
+
+    <span class="label-inline">Turn 2 — Confronted with the generic-bottleneck confound</span>
+    <div class="ai-output"><strong>The fix: a specificity control using non-AD stressors.</strong>
+
+A generic bottleneck and a genuine drug target can look identical in a naive convergence analysis. The single most important fix: include perturbations that change cell state but are NOT AD risk factors — osmotic stress, heat shock, generic ER stress, serum starvation, a non-AD inflammatory trigger.
+
+The discriminating test: a generic bottleneck will show mTORC1 engagement by ALL of these. A genuine AD convergence node will show mTORC1 engaged selectively by the AD-relevant arms (TREM2/APOE/TNF/glucose) and dissociable from the non-AD stress controls.</div>
+
+    <span class="label-inline">Turn 3 — Falsifiable rescue prediction</span>
+    <div class="ai-output"><strong>The decisive contrast is epistasis: does the disease phenotype become a function of node activity regardless of which risk factor produced it?</strong>
+
+Genuine convergence hub (mTORC1): restoring node activity to the homeostatic setpoint drops the disease score toward baseline across ALL THREE arms, with a shared dose-response — same restored mTORC1 level → same rescue, regardless of which risk factor caused the deficit. Driving mTORC1 low alone in a healthy organoid phenocopies the disease state.
+
+Generic-bottleneck confound: restoring the node fails to rescue, or rescues inconsistently across arms, because the real driver was a parallel pathway the node never controlled.</div>
+
+    <p style="font-size:0.92rem;">
+      Turn 3 converts an abstract worry into a concrete experimental decision rule — exactly the
+      logic the Mini Analysis below implements as a quantitative mediation-proportion test.
+    </p>
+  </div>
+
+  <hr id="minianalysis">
+
+  <h2>Mini Analysis — Causal Mediation Test for a Convergence Node</h2>
+
+  <p>
+    To demonstrate the actual causal-inference step the platform's third pillar describes, I
+    simulated a small factorial organoid screen (400 organoids) under a known structural causal
+    model with four perturbation arms — genetic (G), immune (I), metabolic (M), and a non-AD
+    generic stressor control (S) — and tested how much of each arm's effect on a disease phenotype
+    (DAM score) is mediated through a candidate convergence node, mTORC1 activity. This is exactly
+    the specificity control Experiment 2 derived: G/I/M are constructed to route through mTORC1; S
+    is constructed to bypass it via an independent ER-stress pathway, so the analysis should
+    recover near-zero mediation for S if it's working correctly.
+  </p>
+
+  <span class="code-lang">Python — mediation analysis (product-of-coefficients / Baron-Kenny)</span>
+  <div class="code-wrap"><pre class="code-block">import numpy as np
+
+def ols(X, y):
+    """Closed-form OLS with intercept."""
+    X1 = np.column_stack([np.ones(len(y)), X])
+    beta, *_ = np.linalg.lstsq(X1, y, rcond=None)
+    return beta  # beta[0] = intercept, beta[1:] = coefficients
+
+predictors = np.column_stack([G, I, M, S])
+
+# Total effect: DAM_score ~ G + I + M + S
+beta_total = ols(predictors, DAM_score)[1:]
+
+# Effect on mediator: mTORC1 ~ G + I + M + S
+beta_mediator = ols(predictors, mTORC1)[1:]
+
+# Direct effect controlling for mediator: DAM_score ~ G + I + M + S + mTORC1
+predictors_med = np.column_stack([G, I, M, S, mTORC1])
+beta_direct_full = ols(predictors_med, DAM_score)[1:]
+beta_mediator_path = beta_direct_full[4]   # mTORC1 -> DAM_score coefficient
+
+# % of each perturbation's total effect that is mediated through mTORC1
+indirect = beta_mediator * beta_mediator_path
+pct_mediated = 100 * indirect / beta_total</pre></div>
+
+  <span class="code-lang">R — same analysis via the mediation package (production equivalent)</span>
+  <div class="code-wrap"><pre class="code-block">library(mediation)
+
+# mediator model: mTORC1 ~ perturbation
+med_fit &lt;- lm(mTORC1 ~ G + I + M + S, data = organoid_df)
+
+# outcome model: DAM_score ~ perturbation + mediator
+out_fit &lt;- lm(DAM_score ~ G + I + M + S + mTORC1, data = organoid_df)
+
+# causal mediation analysis with bootstrapped confidence intervals
+med_result &lt;- mediate(med_fit, out_fit,
+                       treat = "G", mediator = "mTORC1",
+                       boot = TRUE, sims = 1000)
+summary(med_result)   # ACME (indirect), ADE (direct), proportion mediated</pre></div>
+
+  <div class="fig-wrap">
+    <img src="causal_graph.svg" alt="Causal graph — perturbations, intermediate nodes, mTORC1, and DAM score">
+    <figcaption><strong>Fig 1.</strong> Structural causal model used to generate the synthetic screen. Genetic (G), immune (I), and metabolic (M) perturbations route through distinct intermediate nodes (SYK, NF-κB, AMPK) but converge on mTORC1 before affecting the disease phenotype (solid blue). The non-AD generic stressor (S) bypasses mTORC1 via an independent ER-stress pathway (dashed gray) — the specificity control.</figcaption>
+  </div>
+
+  <div class="fig-wrap" style="margin-top:1.8rem;">
+    <img src="mediation_bars.svg" alt="Bar chart — percent of each perturbation's effect mediated through mTORC1">
+    <figcaption><strong>Fig 2.</strong> Percent of each perturbation's total effect on DAM score mediated through mTORC1. G, I, and M are each &gt;80% mediated through mTORC1, consistent with genuine causal convergence; the generic-stress control S shows ~0% mediation, confirming the analysis correctly distinguishes a specific AD-relevant node from a generic bottleneck.</figcaption>
+  </div>
+
+  <h3>Mediation table</h3>
+  <p style="font-size:0.88rem; font-family:system-ui,sans-serif; color:#555; margin-bottom:0.5rem;">
+    OLS-based mediation decomposition, n = 400 simulated organoids. Total effect = unmediated regression coefficient; direct effect = coefficient controlling for mTORC1; % mediated = indirect effect / total effect.
+  </p>
+  <div class="deg-table-wrap">
+    <table class="deg-table">
+      <thead>
+        <tr>
+          <th>Perturbation</th>
+          <th>Total effect</th>
+          <th>Direct effect</th>
+          <th>Indirect (via mTORC1)</th>
+          <th>% mediated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="up"><td>G (genetic)</td><td>&#8722;1.655</td><td>&#8722;0.190</td><td>&#8722;1.465</td><td>88.5%</td></tr>
+        <tr class="up"><td>I (immune)</td><td>+1.121</td><td>+0.220</td><td>+0.901</td><td>80.4%</td></tr>
+        <tr class="up"><td>M (metabolic)</td><td>&#8722;1.334</td><td>&#8722;0.096</td><td>&#8722;1.238</td><td>92.8%</td></tr>
+        <tr class="down"><td>S (generic stress)</td><td>+0.989</td><td>+0.996</td><td>&#8722;0.007</td><td>&#8722;0.7%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">G, I, and M each show &gt;80% mediation through mTORC1 (red rows), while the generic-stress control S shows essentially zero mediation (&#8722;0.7%, gray row) despite also moving the phenotype — the exact signature Experiment 2's Turn 2 specified for distinguishing a genuine convergence hub from a generic bottleneck.</p>
+
+  <hr id="relevance">
+
+  <h2>Why This Matters for the Alzheimer's Disease Initiative</h2>
+
+  <p>
+    The platform's value proposition rests entirely on the claim that diverse risk factors funnel
+    into a small number of druggable nodes. That claim is testable, but only with the right
+    controls — and the rate-limiting step is not running more perturbations, it's designing the
+    specificity controls and causal-inference analysis that can actually falsify a false-positive
+    convergence finding before committing organoid time and reagents to it.
+  </p>
+
+  <p>
+    The mediation analysis above is a minimal, runnable version of exactly that test: it recovers
+    high mediation for the three AD-relevant arms and near-zero mediation for the generic-stress
+    control, which is the quantitative signature a real causal-inference pipeline on real organoid
+    screening data would need to report before nominating mTORC1 (or any node) as a drug target.
+  </p>
+
+  <p>
+    These are not speculative capabilities. The two Claude experiments ran in approximately 65
+    seconds of total API time, and the mediation analysis runs in well under a second on synthetic
+    data — the kind of fast iteration loop that matters when screening many candidate nodes against
+    many perturbation panels.
+  </p>
+
+  <h3>Concrete contributions I would bring</h3>
+  <p>
+    My background spans computational genomics, statistical modeling (including causal inference
+    and mediation analysis), and applied LLM tooling. In the Alzheimer's Disease Initiative
+    context, I would focus on building the causal-inference layer that turns raw multi-modal
+    organoid screening data into mediation/epistasis tests like the one above — with the
+    specificity controls built in by design, not added after a false-positive convergence claim
+    gets too far — plus the AI-assisted hypothesis generation infrastructure to keep that pipeline
+    fed with well-posed candidate nodes worth testing.
+  </p>
+  <p>
+    The questions here — node-level versus phenotype-level convergence, epistatic versus additive
+    risk-factor interactions, cell-type-specific mechanism — are exactly the kind of
+    high-dimensional, statistically subtle problems where rigorous causal methods and AI-assisted
+    reasoning compound. I would be excited to apply both to the initiative's organoid platform and
+    its translation toward clinical targets.
+  </p>
+
+  <hr>
+
+  <h2>Methods Note</h2>
+  <p style="font-size:0.88rem; font-family: system-ui, sans-serif; color: #444;">
+    The two Claude experiments were run via the Anthropic API (Claude Opus 4 model) on June 25,
+    2026. Input was a hand-structured summary of Arc Institute's publicly described three-pillar AD
+    Initiative platform plus established AD biology (TREM2/APOE microglial signaling, TNF-α-NF-κB
+    inflammation, AMPK-mTOR metabolic sensing). No external databases, retrieval systems, or web
+    search were used during the API calls. The Mini Analysis uses a synthetic structural causal
+    model with seeded random sampling (numpy default_rng, seed=42) for full reproducibility; the
+    mediation proportions are a property of the constructed synthetic data and illustrate analysis
+    methodology, not a finding about real biology. Total API time: approximately 65 seconds across
+    two experiments.
+  </p>
+
+  <footer>
+    Cathy Liu &nbsp;·&nbsp; cathyliu014@gmail.com &nbsp;·&nbsp;
+    <a href="https://github.com/liuzhitong330">github.com/liuzhitong330</a><br>
+    Alzheimer's Disease Initiative, Arc Institute — Palo Alto, CA
+  </footer>
+
+</div>
+
+</body>
+</html>
